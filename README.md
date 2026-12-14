@@ -1,5 +1,6 @@
 # CS Path
 
-Learn computer science by building: 20 one-hour missions, one money tracker, five projects. Videos play inside the app; install it on your phone from the browser (Add to Home Screen / Install app).
+The live CS Path web app: https://alamsajad77-hash.github.io/cs-path/
+Install it: https://alamsajad77-hash.github.io/cs-path/install.html
 
-Live: https://alamsajad77-hash.github.io/cs-path/
+This repository only serves the built site. The source and the Android app are kept private.
