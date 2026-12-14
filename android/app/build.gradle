@@ -1,8 +1,6 @@
 plugins { id "com.android.application" }
 
 def vCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
-def ksFile = System.getenv("KEYSTORE_FILE") ?: "missing.p12"
-def ksPass = System.getenv("KEYSTORE_PASSWORD") ?: ""
 
 android {
     namespace = "io.github.alamsajad77.cspath"
@@ -16,20 +14,9 @@ android {
         versionName = "1." + vCode
     }
 
-    signingConfigs {
-        release {
-            storeFile = file(ksFile)
-            storeType = "pkcs12"
-            storePassword = ksPass
-            keyAlias = "cspath"
-            keyPassword = ksPass
-        }
-    }
-
     buildTypes {
         release {
             minifyEnabled = false
-            signingConfig = signingConfigs.release
         }
     }
 
