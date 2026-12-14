@@ -4,12 +4,12 @@ def vCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
 
 android {
     namespace = "io.github.alamsajad77.cspath"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "io.github.alamsajad77.cspath"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = vCode
         versionName = "1." + vCode
     }
