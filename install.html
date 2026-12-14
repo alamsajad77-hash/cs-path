@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install CS Path</title>
+<meta name="description" content="Install CS Path on your phone: learn computer science by building, 20 missions.">
+<meta name="theme-color" content="#011414">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --bg: #011414; --card: #072424; --line: #134040; --teal: #358585; --mint: #5fc4b8; --gold: #ffd700; --text: #e8f4f2; --dim: #9cbdb8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; padding: 32px 20px calc(32px + env(safe-area-inset-bottom)); }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 8px 30px rgba(95, 196, 184, .25); }
+  h1 { margin: 16px 0 4px; font-size: 28px; }
+  .sub { margin: 0 0 24px; color: var(--dim); }
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: var(--gold); color: #011414; font: 700 18px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
+  .btn.alt { background: var(--mint); }
+  .btn[hidden], [hidden] { display: none !important; }
+  .card { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; }
+  .card h2 { margin: 0 0 10px; font-size: 17px; color: var(--mint); }
+  ol { margin: 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  b { color: var(--gold); font-weight: 600; }
+  .ok { font-size: 18px; color: var(--mint); margin: 8px 0 16px; }
+  .small { margin-top: 28px; font-size: 13px; color: var(--dim); }
+  .small a { color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="">
+  <h1>CS Path</h1>
+  <p class="sub">Learn computer science by building. 20 missions, about an hour each.</p>
+
+  <!-- Chrome offers a one-tap install -->
+  <button id="install" class="btn" hidden>Install CS Path</button>
+
+  <!-- in WhatsApp or another app's browser: jump to Chrome -->
+  <a id="chrome" class="btn" hidden href="intent://alamsajad77-hash.github.io/cs-path/install.html#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome to install</a>
+
+  <!-- installed already -->
+  <div id="done" hidden>
+    <p class="ok">CS Path is installed. Open it from your home screen.</p>
+    <a class="btn alt" href="./">Open CS Path</a>
+  </div>
+
+  <div id="android" class="card" hidden>
+    <h2>Install on Android</h2>
+    <ol>
+      <li>Open this page in <b>Chrome</b>.</li>
+      <li>Tap the menu <b>&#8942;</b> at the top right.</li>
+      <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>, then <b>Install</b>).</li>
+    </ol>
+  </div>
+
+  <div id="ios" class="card" hidden>
+    <h2>Install on iPhone</h2>
+    <ol>
+      <li>Open this page in <b>Safari</b>.</li>
+      <li>Tap <b>Share</b> (the square with an arrow).</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+  </div>
+
+  <p class="sub" id="free" style="margin-top:20px">Free, no sign-up, no warnings. Your progress stays on your phone.</p>
+  <p><a href="./" style="color:var(--mint)">Or use it in the browser</a></p>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var inApp = /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua);
+  var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var $ = function (id) { return document.getElementById(id); };
+  var prompt = null;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  function show() {
+    $('done').hidden = !installed;
+    $('install').hidden = installed || !prompt;
+    $('chrome').hidden = installed || !(android && inApp);
+    $('android').hidden = installed || ios || !!prompt;
+    $('ios').hidden = installed || !ios;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; show(); });
+  window.addEventListener('appinstalled', function () { installed = true; prompt = null; show(); });
+  $('install').addEventListener('click', function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function (c) { if (c.outcome === 'accepted') installed = true; prompt = null; show(); });
+  });
+  show();
+})();
+</script>
+</body>
+</html>
