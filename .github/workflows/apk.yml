@@ -29,7 +29,10 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/cs-path.p12"
           printf %s "$KEYSTORE_PASSWORD" | sha256sum | cut -c1-12
           sha256sum "$KEYSTORE_FILE" | cut -c1-12
-          keytool -list -keystore "$KEYSTORE_FILE" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" | tail -3
+          openssl version
+          openssl pkcs12 -in "$KEYSTORE_FILE" -passin env:KEYSTORE_PASSWORD -noout && echo OPENSSL_OK || echo OPENSSL_FAIL
+          openssl pkcs12 -in "$KEYSTORE_FILE" -passin env:KEYSTORE_PASSWORD -info -noout 2>&1 | head -6 || true
+          keytool -list -keystore "$KEYSTORE_FILE" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" | tail -3 || true
           gradle -p android assembleRelease --no-daemon --stacktrace
           cp android/app/build/outputs/apk/release/app-release.apk cs-path.apk
       - name: Publish to the latest release
