@@ -27,6 +27,9 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/cs-path.p12"
           export KEYSTORE_FILE="$RUNNER_TEMP/cs-path.p12"
+          printf %s "$KEYSTORE_PASSWORD" | sha256sum | cut -c1-12
+          sha256sum "$KEYSTORE_FILE" | cut -c1-12
+          keytool -list -keystore "$KEYSTORE_FILE" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" | tail -3
           gradle -p android assembleRelease --no-daemon --stacktrace
           cp android/app/build/outputs/apk/release/app-release.apk cs-path.apk
       - name: Publish to the latest release
