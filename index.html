@@ -733,7 +733,11 @@ document.addEventListener("change", e => { if (e.target.id === "jump") location.
 addEventListener("hashchange", route);
 addEventListener("appinstalled", () => { window.__inst = null; });
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__inst = e; if ((location.hash || "#home") === "#home") route(); });
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  // A new version that lands while the app is still opening shows at once; later than that, it waits for the next open.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (performance.now() < 15000) location.reload(); }, { once: true });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}
 route();
 }
 </script>
