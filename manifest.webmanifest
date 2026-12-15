@@ -6,6 +6,12 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://alamsajad77-hash.github.io/cs-path/manifest.webmanifest"
+    }
+  ],
   "background_color": "#011414",
   "theme_color": "#011414",
   "icons": [

@@ -8,6 +8,16 @@
 <title>Install CS Path</title>
 <meta name="description" content="Install CS Path on your phone: learn computer science by building, 20 missions.">
 <meta name="theme-color" content="#011414">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Path">
+<meta property="og:title" content="Install CS Path">
+<meta property="og:description" content="Free computer science course: 20 one-hour missions. Installs from the link, no file to download, no sign-up.">
+<meta property="og:url" content="https://alamsajad77-hash.github.io/cs-path/install.html">
+<meta property="og:image" content="https://alamsajad77-hash.github.io/cs-path/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -19,7 +29,7 @@
   .icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 8px 30px rgba(95, 196, 184, .25); }
   h1 { margin: 16px 0 4px; font-size: 28px; }
   .sub { margin: 0 0 24px; color: var(--dim); }
-  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: var(--gold); color: #011414; font: 700 18px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: var(--gold); color: #011414; font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.1; text-decoration: none; cursor: pointer; }
   .btn.alt { background: var(--mint); }
   .btn[hidden], [hidden] { display: none !important; }
   .card { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; }
@@ -28,6 +38,10 @@
   li { margin: 6px 0; }
   b { color: var(--gold); font-weight: 600; }
   .ok { font-size: 18px; color: var(--mint); margin: 8px 0 16px; }
+  .wa { margin-top: 12px; background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .safe { margin: 0; padding: 0; list-style: none; }
+  .safe li::before { content: "\2713"; color: var(--mint); font-weight: 700; margin-right: 10px; }
+  .wait { color: var(--dim); min-height: 52px; display: grid; place-items: center; margin: 0; }
   .small { margin-top: 28px; font-size: 13px; color: var(--dim); }
   .small a { color: var(--dim); }
 </style>
@@ -37,6 +51,8 @@
   <img class="icon" src="icon-512.png" alt="">
   <h1>CS Path</h1>
   <p class="sub">Learn computer science by building. 20 missions, about an hour each.</p>
+
+  <p id="wait" class="wait" hidden>Getting the install button ready&hellip;</p>
 
   <!-- Chrome offers a one-tap install -->
   <button id="install" class="btn" hidden>Install CS Path</button>
@@ -59,6 +75,11 @@
     </ol>
   </div>
 
+  <div id="desk" class="card" hidden>
+    <h2>You are on a computer</h2>
+    <p style="margin:0">Send the link to your phone with WhatsApp, then open it there to install.</p>
+  </div>
+
   <div id="ios" class="card" hidden>
     <h2>Install on iPhone</h2>
     <ol>
@@ -68,15 +89,27 @@
     </ol>
   </div>
 
-  <p class="sub" id="free" style="margin-top:20px">Free, no sign-up, no warnings. Your progress stays on your phone.</p>
-  <p><a href="./" style="color:var(--mint)">Or use it in the browser</a></p>
+  <div class="card">
+    <h2>Safe to install</h2>
+    <ul class="safe">
+      <li>No APK file to download</li>
+      <li>Asks for no phone permissions</li>
+      <li>No sign-up, no payment</li>
+      <li>Your progress stays on your phone</li>
+    </ul>
+  </div>
+
+  <a id="wa" class="btn wa" target="_blank" rel="noopener" href="#">Share on WhatsApp</a>
+  <p style="margin-top:20px"><a href="./" style="color:var(--mint)">Or use it in the browser</a></p>
 </main>
 <script>
 (function () {
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
-  var inApp = /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua);
+  // Browsers that cannot install it properly: offer Chrome.
+  var notChrome = android && (!/Chrome\/\d/.test(ua) || /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)|EdgA|OPR\/|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|UCBrowser|YaBrowser|DuckDuckGo/.test(ua));
+  var waited = false;
   var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var $ = function (id) { return document.getElementById(id); };
   var prompt = null;
@@ -86,8 +119,10 @@
   function show() {
     $('done').hidden = !installed;
     $('install').hidden = installed || !prompt;
-    $('chrome').hidden = installed || !(android && inApp);
-    $('android').hidden = installed || ios || !!prompt;
+    $('chrome').hidden = installed || !!prompt || !notChrome;
+    $('wait').hidden = installed || !!prompt || !android || notChrome || waited;
+    $('android').hidden = installed || !!prompt || !android || !(notChrome || waited);
+    $('desk').hidden = installed || !!prompt || android || ios;
     $('ios').hidden = installed || !ios;
   }
 
@@ -98,6 +133,10 @@
     prompt.prompt();
     prompt.userChoice.then(function (c) { if (c.outcome === 'accepted') installed = true; prompt = null; show(); });
   });
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('CS Path: learn computer science by building. 20 one-hour missions, free, no sign-up.\n\nInstall it from this link:\nhttps://alamsajad77-hash.github.io/cs-path/install.html');
+  // Already installed from this link? Chrome on Android can tell.
+  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a.length) { installed = true; show(); } }).catch(function () {});
+  setTimeout(function () { waited = true; show(); }, 12000);
   show();
 })();
 </script>

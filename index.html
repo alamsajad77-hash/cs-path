@@ -8,6 +8,16 @@
 <title>CS Path</title>
 <meta name="description" content="Learn computer science by building: 20 one-hour missions, one money tracker, five projects.">
 <meta name="theme-color" content="#011414">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Path">
+<meta property="og:title" content="CS Path: learn computer science by building">
+<meta property="og:description" content="Free computer science course: 20 one-hour missions. Installs from the link, no file to download, no sign-up.">
+<meta property="og:url" content="https://alamsajad77-hash.github.io/cs-path/">
+<meta property="og:image" content="https://alamsajad77-hash.github.io/cs-path/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -278,6 +288,11 @@ const today = () => { const d = new Date(); return d.getFullYear() + "-" + Strin
 const save = () => { S.days[today()] = 1; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
+/* Share the install link, never the APK file: phones warn about any APK sent in a chat. */
+const LINK = "https://alamsajad77-hash.github.io/cs-path/install.html";
+const WA = "https://wa.me/?text=" + encodeURIComponent("CS Path: learn computer science by building. 20 one-hour missions, free, no sign-up.\n\nInstall it from this link:\n" + LINK);
+const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /; wv\)/.test(navigator.userAgent);
+const shareCard = () => '<div class="card"><div class="lbl">Learn with a friend</div><div style="font-weight:700;font-size:18px">Share CS Path</div><p class="mute" style="font-size:15px;margin:4px 0 0">Sends a link that installs the app. No file to download.</p><a class="btn" href="' + WA + '" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" data-copylink>Copy the link</button></div>';
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
   fire: '<svg viewBox="0 0 24 24"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.4C17.6 11 19 13.3 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10 10.5 8 12 2z"/></svg>',
@@ -371,7 +386,7 @@ function home() {
   o += '<div class="card"><div class="lv">' + ringSvg(L.pct) + '<div style="flex:1"><div class="lbl">Level ' + (L.l + 1) + '</div><div style="font-weight:700;font-size:19px">' + L.name + '</div><div class="mute" style="font-size:14px">' + (L.next ? L.to + " XP to " + L.next : "Top level") + "</div></div></div></div>";
   o += '</div>';
   if (!nDone() && !Object.keys(S.skip).length) o += '<a class="card" href="#start" style="display:block;text-decoration:none;color:var(--ink)"><div class="lbl">Already know some of this?</div><div style="font-weight:700;font-size:18px">Choose where to start</div><p class="mute" style="font-size:15px;margin:4px 0 0">Skip the parts you know and jump straight to what is new for you.</p></a>';
-  if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone) o += '<div class="hint"><b style="color:var(--ink)">Put it on your phone.</b> iPhone: Share, then Add to Home Screen. Android: the menu, then Install app.' + (window.__inst ? '<button class="btn sm" style="margin-top:10px" data-install>Install now</button>' : "") + "</div>";
+  if (!inApp) o += '<div class="card"><div class="lbl">Put it on your phone</div><p class="mute" style="font-size:15px;margin:4px 0 0">Works like an app, also offline. Videos need internet.</p>' + (window.__inst ? '<button class="btn" data-install>Install CS Path</button>' : '<a class="btn alt" href="install.html">How to install</a>') + "</div>";
   return o;
 }
 function ringSvg(f) { const C = 2 * Math.PI * 24; return '<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#123c3c" stroke-width="7"/><circle cx="29" cy="29" r="24" fill="none" stroke="#5fc4b8" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * f) + " " + C + '" transform="rotate(-90 29 29)"/></svg>'; }
@@ -423,6 +438,7 @@ function me() {
   let o = '<div class="hdr"><span class="ttl">You</span>' + pills() + "</div>";
   o += '<div class="card"><div class="lv">' + ringSvg(L.pct) + '<div style="flex:1"><div class="lbl">Level ' + (L.l + 1) + " of " + LV.length + '</div><div style="font-weight:700;font-size:20px">' + L.name + '</div><div class="xpbar"><i style="width:' + L.pct * 100 + '%"></i></div><div class="mute" style="font-size:13px;margin-top:4px">' + p + " XP" + (L.next ? " · " + L.to + " to " + L.next : "") + "</div></div></div></div>";
   o += '<div class="card stats"><div><b>' + nDone() + '</b><span>missions' + (SES.filter((_, k) => isSkip(k)).length ? " · " + SES.filter((_, k) => isSkip(k)).length + " skipped" : "") + '</span></div><div><b>' + vids + '</b><span>videos</span></div><div><b>' + games + "</b><span>games won</span></div></div>";
+  o += shareCard();
   o += '<div class="card"><div class="lbl">Badges</div><div class="badges">' + B.map(b => '<div class="badge ' + (b[1] ? "got" : "") + '">' + ICON.medal + esc(b[0]) + "</div>").join("") + "</div></div>";
   o += '<div class="card"><div class="lbl">How you earn XP</div><p class="mute" style="font-size:14px;margin:0">Video 10 · game won 25 · practice step 5 · build step 10 · check 5 · mission done 50. Do something every day to keep your streak.</p></div>';
   o += '<button class="btn alt" data-reset>Start over</button>';
@@ -665,6 +681,7 @@ document.addEventListener("click", e => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => {});
     return;
   }
+  if (b.hasAttribute("data-copylink")) { const l = b.textContent, say = t => { b.textContent = t; setTimeout(() => b.textContent = l, 2200); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(LINK).then(() => say("Link copied"), () => say(LINK)); else say(LINK); return; }
   if (b.dataset.copytext) { const t = b.dataset.copytext, l = b.textContent; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { b.textContent = "Copied. Paste it into Claude"; setTimeout(() => b.textContent = l, 2200); }, () => {}); return; }
   if (b.hasAttribute("data-finish")) { finish(cur); return; }
   if (b.hasAttribute("data-skip")) { overlay('<div class="big">Skip mission ' + (cur + 1) + '?</div><p class="mute">If you know this already, move on. It stays open: come back any time to do it or undo the skip.</p><button class="btn" data-yes-skip>Skip it</button><button class="btn alt" data-close>Stay here</button>'); return; }
@@ -714,6 +731,7 @@ function step() {
 
 document.addEventListener("change", e => { if (e.target.id === "jump") location.hash = "#s" + e.target.value; });
 addEventListener("hashchange", route);
+addEventListener("appinstalled", () => { window.__inst = null; });
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__inst = e; if ((location.hash || "#home") === "#home") route(); });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 route();
